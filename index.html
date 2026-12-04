@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ciğerci Patır</title>
+    <!-- styles.css is injected by JS (style-loader), so until it arrives keep
+         the page dark and hidden instead of showing unstyled HTML. -->
+    <style>
+      html { background: #1c120c; }
+      body { visibility: hidden; }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Jost:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  <script defer src="main.js"></script></head>
+  <body class="intro">
+    <header>
+      <div class="brand">
+        <span class="logo">Ciğerci Patır</span>
+        <span class="since">since 1945</span>
+      </div>
+      <nav>
+        <button data-tab="home">Home</button>
+        <button data-tab="menu">Menu</button>
+        <button data-tab="about">About</button>
+      </nav>
+    </header>
+    <div id="content"></div>
+  </body>
+</html>
