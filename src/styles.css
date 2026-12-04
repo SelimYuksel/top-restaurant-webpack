@@ -284,7 +284,6 @@ header button:hover {
     padding: 9rem 1rem 4rem;
 }
 
-.menu h1,
 .about h1 {
     font-family: "Great Vibes", cursive;
     font-weight: 400;
@@ -293,34 +292,259 @@ header button:hover {
     margin-bottom: 2rem;
 }
 
-.menu-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1.25rem;
-}
+/* ---- Menu book ---- */
+.menu {
+    --paper: #f4ead8;
+    --ink: #3b2a1a;
+    --wine: #7a1f1f;
+    --leather: #5a1717;
 
-.menu-item {
+    max-width: none;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 1.5rem;
-    background: rgba(20, 12, 8, 0.6);
-    border: 1px solid rgba(245, 236, 223, 0.15);
+    align-items: center;
+    gap: 1.5rem;
+    padding-top: 8rem;
 }
 
-.menu-item h3 {
+.book {
+    position: relative;
+    width: min(1000px, 94vw);
+    aspect-ratio: 10 / 7;
+    perspective: 2500px;
+    user-select: none;
+    touch-action: pan-y;
+    transition: transform 0.9s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+/* Closed: only the cover (right half) is visible, so move it to the middle */
+.book.closed {
+    transform: translateX(-25%);
+}
+
+.book.ended {
+    transform: translateX(25%);
+}
+
+/* A leaf is one sheet: it turns around the spine (its left edge) */
+.leaf {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(0.645, 0.045, 0.355, 1);
+    cursor: pointer;
+}
+
+.leaf.flipped {
+    transform: rotateY(-180deg);
+}
+
+.face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    backface-visibility: hidden;
+    color: var(--ink);
+    background: var(--paper);
+    /* Shadow only below the page: the negative spread keeps it from
+       bleeding sideways onto the neighbouring page at the spine */
+    box-shadow: 0 18px 22px -14px rgba(0, 0, 0, 0.6);
+}
+
+/* Shading near the spine makes the pages look curved */
+.face.front {
+    border-radius: 0 6px 6px 0;
+    background-image: linear-gradient(to right, rgba(0, 0, 0, 0.18), transparent 10%);
+}
+
+.face.back {
+    transform: rotateY(180deg);
+    border-radius: 6px 0 0 6px;
+    background-image: linear-gradient(to left, rgba(0, 0, 0, 0.18), transparent 10%);
+}
+
+/* Folded corner that appears on hover: "turn me" hint */
+.face::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 0;
+    height: 0;
+    filter: drop-shadow(-2px -2px 3px rgba(0, 0, 0, 0.25));
+    transition: width 0.3s, height 0.3s;
+}
+
+.face.front::after {
+    right: 0;
+    background: linear-gradient(to top left, transparent 50%, #dccbaa 50%);
+}
+
+.face.back::after {
+    left: 0;
+    background: linear-gradient(to top right, transparent 50%, #dccbaa 50%);
+}
+
+.leaf:hover .face::after {
+    width: 48px;
+    height: 48px;
+}
+
+/* Page layout */
+.page-content {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 9% 10%;
+    font-size: clamp(0.65rem, 1.45vw, 0.95rem);
+}
+
+.page-title {
+    font-family: "Great Vibes", cursive;
+    font-weight: 400;
+    font-size: 3.4em;
+    line-height: 1.1;
+    color: var(--wine);
+    text-align: center;
+    margin-bottom: 0.8em;
+}
+
+.page-text {
+    text-align: center;
+    margin-bottom: 1em;
+    font-size: 1.1em;
+}
+
+.page-number {
+    position: absolute;
+    bottom: 5%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 0.85em;
+    letter-spacing: 0.2em;
+    opacity: 0.5;
+}
+
+/* Dishes */
+.dish-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+}
+
+.dish {
+    padding: 0.5em 0.8em;
+    border-left: 2px solid transparent;
+    border-radius: 0 4px 4px 0;
+    transition: background 0.25s, border-color 0.25s, transform 0.25s;
+}
+
+.dish-row {
+    display: flex;
+    align-items: baseline;
+}
+
+.dish-name {
     font-weight: 500;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.03em;
+    /* Underline drawn from left to right on hover */
+    background: linear-gradient(var(--wine), var(--wine)) left bottom / 0 1px no-repeat;
+    transition: color 0.25s, background-size 0.35s;
 }
 
-.menu-item p {
-    opacity: 0.8;
+.dish-dots {
+    flex: 1;
+    margin: 0 0.5em;
+    border-bottom: 2px dotted rgba(59, 42, 26, 0.3);
+    transform: translateY(-0.3em);
+    transition: border-color 0.25s;
 }
 
-.menu-item .price {
-    margin-top: auto;
+.dish-price {
+    font-weight: 500;
+    transition: color 0.25s, transform 0.25s;
+}
+
+.dish-desc {
+    font-size: 0.85em;
+    opacity: 0.7;
+    transition: opacity 0.25s;
+}
+
+.dish:hover {
+    background: rgba(122, 31, 31, 0.07);
+    border-left-color: var(--wine);
+    transform: translateX(6px);
+}
+
+.dish:hover .dish-name {
+    color: var(--wine);
+    background-size: 100% 1px;
+}
+
+.dish:hover .dish-dots {
+    border-bottom-color: var(--wine);
+}
+
+.dish:hover .dish-price {
+    color: var(--wine);
+    transform: scale(1.12);
+}
+
+.dish:hover .dish-desc {
+    opacity: 1;
+}
+
+/* Covers: leather with a gold frame */
+.face.leather {
     color: var(--gold);
-    font-weight: 500;
+    background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.08), transparent 60%),
+        var(--leather);
+}
+
+.face.leather .page-content {
+    justify-content: center;
+    align-items: center;
+    gap: 1em;
+    text-align: center;
+}
+
+.face.leather .page-content::before {
+    content: "";
+    position: absolute;
+    inset: 5%;
+    border: 1px solid rgba(217, 178, 106, 0.6);
+    outline: 1px solid rgba(217, 178, 106, 0.3);
+    outline-offset: 6px;
+    pointer-events: none;
+}
+
+.cover-title {
+    font-family: "Great Vibes", cursive;
+    font-weight: 400;
+    font-size: 4.5em;
+    line-height: 1.1;
+}
+
+.cover-since,
+.cover-label {
+    font-size: 0.9em;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+
+.cover-divider {
+    width: 25%;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
 }
 
 .about {
@@ -353,6 +577,12 @@ header button:hover {
     header,
     body::before {
         animation: none;
+    }
+
+    .book,
+    .leaf,
+    .dish {
+        transition: none;
     }
 }
 
